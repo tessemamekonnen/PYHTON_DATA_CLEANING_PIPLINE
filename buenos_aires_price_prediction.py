@@ -16,6 +16,8 @@ Research questions
 Usage
   python buenos_aires_price_prediction.py --data-dir data --out-dir outputs
 """
+# Setup: import libraries and define settings.
+# Outcome: tools and constants ready to use.
 import argparse
 from pathlib import Path
 
@@ -42,6 +44,8 @@ SEED = 42
 
 
 # ---------- 1. Load and clean ----------
+# Read the CSVs, filter to mid-sized Capital Federal apartments, build features.
+# Outcome: a clean table with fewer rows than the raw data.
 def load_raw(data_dir: Path) -> pd.DataFrame:
     files = sorted(data_dir.glob("buenos-aires-real-estate-*.csv"))
     if not files:
@@ -63,6 +67,8 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------- 2. Modelling ----------
+# Compare a baseline, linear, Ridge and Lasso models; pick the simplest near-best one.
+# Outcome: error scores per model and a champion.
 def build_model(estimator, features):
     """Preprocessing inside the pipeline, so it is fitted on training folds only."""
     numeric = [f for f in features if f in NUMERIC]
@@ -116,6 +122,8 @@ def coefficients(model):
 
 
 # ---------- 3. Visualisation ----------
+# Chart missing values, data patterns, model errors and top coefficients.
+# Outcome: four PNG files.
 def save(fig, path):
     fig.tight_layout()
     fig.savefig(path, dpi=150)
@@ -157,6 +165,8 @@ def plot_coefficients(coefs, out: Path):
 
 
 # ---------- 4. Report ----------
+# Run the whole pipeline and summarize the findings.
+# Outcome: results.md and a printed report.
 def main():
     parser = argparse.ArgumentParser(description="Buenos Aires price prediction")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))

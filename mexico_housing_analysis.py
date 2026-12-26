@@ -30,7 +30,8 @@ MIN_GROUP_SIZE = 30   # smallest group that gets its own statistic
 COLUMNS = ["property_type", "state", "lat", "lon", "area_m2", "price_usd"]
 
 
-# ---------- 1. Load and clean ----------
+# 1. DATA PREPARATION: Standardize three CSV layouts and remove incomplete records.
+# Outcome: one dataset with comparable USD prices, locations, and price per m2.
 def clean(raw: pd.DataFrame) -> pd.DataFrame:
     """Bring any of the three source layouts to one tidy schema."""
     df = raw.copy()
@@ -51,7 +52,8 @@ def load_data(data_dir: Path) -> pd.DataFrame:
     return df.assign(price_per_m2=df["price_usd"] / df["area_m2"])
 
 
-# ---------- 2. Analysis helpers ----------
+# 2. SUMMARY ANALYSIS: Compare groups, correlations, and adjusted R-squared.
+# Outcome: evidence of how size, state, and property type relate to prices.
 def group_stats(df, by, value):
     """Count, mean and median of `value`, keeping only reasonably large groups."""
     stats = df.groupby(by)[value].agg(["count", "mean", "median"])
@@ -90,7 +92,8 @@ def compare_models(df):
     })
 
 
-# ---------- 3. Visualisation ----------
+# 3. VISUALIZATION: Plot distributions, group differences, and size-price patterns.
+# Outcome: four PNG figures showing the main trends and relationships.
 def save(fig, path):
     fig.tight_layout()
     fig.savefig(path, dpi=150)
@@ -130,7 +133,8 @@ def make_figures(df, out: Path):
     save(fig, out / "04_correlations_and_unit_price.png")
 
 
-# ---------- 4. Report ----------
+# 4. REPORTING: Summarize research questions and compare explanatory models.
+# Outcome: a Markdown report identifying whether size or state explains more variation.
 def build_report(df):
     models = compare_models(df)
     size, location = models.loc[["Size only", "State only"], "price_usd"]
@@ -160,6 +164,8 @@ def build_report(df):
     return f"# Results ({len(df):,} listings)\n\n{body}\n"
 
 
+# 5. EXECUTION: Run the workflow and save cleaned data, figures, and findings.
+# Outcome: clean_listings.csv, four charts, and results.md in the output folder.
 def main():
     parser = argparse.ArgumentParser(description="Mexico real estate analysis")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
